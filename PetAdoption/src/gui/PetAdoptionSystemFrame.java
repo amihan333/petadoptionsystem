@@ -3,7 +3,6 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import javax.net.ssl.X509ExtendedTrustManager;
 
 public class PetAdoptionSystemFrame extends JFrame {
      

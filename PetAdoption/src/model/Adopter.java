@@ -1,4 +1,4 @@
-package petadoptionsystem;
+package model;
 
 public class Adopter {
     private String adopterId;
