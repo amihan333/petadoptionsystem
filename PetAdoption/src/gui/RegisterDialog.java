@@ -3,6 +3,7 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.*;
 
 public class RegisterDialog extends JDialog {
 
@@ -276,11 +277,19 @@ public class RegisterDialog extends JDialog {
             }
         });
 
-        JButton backButton = new JButton("Back");
-        backButton.addActionListener(new ActionListener() {
+        registerButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                dispose();
+            if (hasEmptyFields()) {
+                JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                return;
+            }   
+
+            if (!checkMatchingPassword()) {
+                JOptionPane.showMessageDialog(null, "Password does not match");
+                return;
+            }
+            registerUser();
             }
         });
     }
@@ -312,7 +321,71 @@ public class RegisterDialog extends JDialog {
     // business logic methods
     //
     private boolean hasEmptyFields() {
-        return false;
+        boolean emptyUsernameField = createUsernameField.getText().isBlank();
+
+        String createPassword = new String(createPasswordField.getPassword());
+        boolean emptyCreatePasswordField = createPassword.isBlank();
+
+        String confirmPassword = new String(confirmPasswordField.getPassword());
+        boolean emptyConfirmPasswordField = confirmPassword.isBlank();
+
+        boolean emptyContactField = contactField.getText().isBlank();
+
+        return emptyUsernameField ||
+        emptyCreatePasswordField ||
+        emptyConfirmPasswordField ||
+        emptyContactField;
+    }
+
+    private String encryptPassword(String password) {
+        // caesar cipher (AI ni)
+        String result = "";
+        int shift = 5;
+
+        for (char ch : password.toCharArray()) {
+            if (Character.isLetter(ch)) {
+                // Determine ASCII starting point ('A' = 65, 'a' = 97)
+                char base = Character.isUpperCase(ch) ? 'A' : 'a';
+                
+                // Shift character and wrap around the 26-letter alphabet
+                char shifted = (char) ((ch - base + shift) % 26 + base);
+                result += shifted;
+            } else {
+                // Keep spaces, numbers, and symbols unchanged
+                result += ch;
+            }
+        }
+        return result;
+    }
+
+    private boolean checkMatchingPassword() {
+        String createPassword = new String(createPasswordField.getPassword());
+        String confirmPassword = new String(confirmPasswordField.getPassword());
+
+        return createPassword.equals(confirmPassword);
+    }
+
+    private void registerUser() {
+        
+
+        // get user credentials from fields
+        String username = createUsernameField.getText();
+        String password = new String(createPasswordField.getPassword());
+        String encrytedPassword = encryptPassword(password);
+        String contact = contactField.getText();
+
+        // write to file
+        try (BufferedWriter br = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
+            String registerEntry = 
+            username + "|" + encrytedPassword + "|" + contact;
+
+            br.write(registerEntry);
+            // show success message then close the register dialog
+            JOptionPane.showMessageDialog(null, "Registration successfull");
+            dispose();
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        } 
     }
 
     //global gui components
