@@ -10,7 +10,11 @@ public class PetManager {
     private final ArrayList<Pet> pets = new ArrayList<>();
     
     //regex patterns for validation
-    private static final String PET_NAME_PATTERN = "^\\p{L}+\\.?(?:[ '-]\\p{L}+\\.?)*$";
+    private final String PET_NAME_PATTERN = "^\\p{L}+\\.?(?:[ '-]\\p{L}+\\.?)*$";
+
+    public PetManager() {
+        loadPetsFromFile();
+    }
 
     private void loadPetsFromFile() {
         try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\pets.txt"))) {
@@ -33,7 +37,7 @@ public class PetManager {
     }
 
     private boolean savePetsToFile() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\pets.txt", true))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\pets.txt"))) {
             for (Pet pet: pets) {
                 String petId = pet.getPetId();
                 String petName = pet.getName();
@@ -43,14 +47,18 @@ public class PetManager {
                 String petType = pet.getType();
 
                 String line = petId + "|" + petName + "|" + petAge + "|" + species + "|" + price + "|" + petType;
-                writer.write(line);;
+                writer.write(line);
                 writer.newLine();
-                return true;
-            }            
+            }    
+            return true;        
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
         return false;
+    }
+
+    public ArrayList<Pet> getPetData() {
+        return pets;
     }
 
     public boolean validatePetName(String petName) {
@@ -61,10 +69,6 @@ public class PetManager {
         try {
             double age = Double.parseDouble(petAge.trim());
             if (age % 1 != 0) {
-                return false;
-            }
-
-            if (age > 100) {
                 return false;
             }
 
@@ -82,20 +86,21 @@ public class PetManager {
                 return false;
             } 
 
-            return price > 0;
+            return price >= 0;
         
         } catch (NumberFormatException e) {
             return false;
         } 
     }
 
-    public int generateNewPetId() {
+    private String generateNewPetId() {
         // initialize variable
         int newId = 1;
 
         try {
-            File file = new File("src\\data\\counter\\pet_counter.txt");
+            File file = new File("src\\data\\counter\\pet_id_counter.txt");
 
+            // read from counter file
             if (file.exists()) {
                 Scanner scanner = new Scanner(file);
 
@@ -106,6 +111,7 @@ public class PetManager {
                 scanner.close();
             }
 
+            // increment counter
             FileWriter writer = new FileWriter(file);
             writer.write(String.valueOf(newId + 1));
             writer.close();
@@ -113,10 +119,14 @@ public class PetManager {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return newId;
+        return String.valueOf(newId);
     }
 
-    public void addPet() {
-
+    public void addPet(String petName, String age, String species, String priceString, String type) {
+        String petId = generateNewPetId();
+        double price = Double.parseDouble(priceString);
+        pets.add(new Pet(petId, petName, age, species, price, type));
+        savePetsToFile();
     }
+
 }

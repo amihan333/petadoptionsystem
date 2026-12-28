@@ -238,6 +238,7 @@ public class AddAdopterDialog extends JDialog {
                 dispose();     
             }
         });
+
     }
 
     private JPanel headerPanel;

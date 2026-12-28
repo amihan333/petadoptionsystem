@@ -8,7 +8,14 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.event.ListSelectionEvent;
 
+import model.*;
+import manager.*;
+import java.util.*;
+
 public class ManagePetsPanel extends JPanel {
+
+    private final PetManager petManager = new PetManager();
+    
     
     public ManagePetsPanel() {
         setBackground(Color.WHITE);
@@ -116,11 +123,18 @@ public class ManagePetsPanel extends JPanel {
             "Pet ID:", "Pet Name", "Pet Age:", "Species:", "Price:", "Pet Type:"
         };
 
-        Object[][] tableData = {
-            {"1", "SBSS", "2 months", "American Shorthair", 3000.0, "CAT"},
-            {"2", "NONY", "4 years", "Persian", 1900.0, "CAT"},
-            {"3", "LOLY", "10 months", "British", 3200.0, "CAT"}
-        };
+        // display arraylist to table
+        ArrayList<Pet> pets = petManager.getPetData();
+        Object[][] tableData = new Object[pets.size()][6];
+
+        for(int i = 0; i < pets.size(); i++) {
+            tableData[i][0] = pets.get(i).getPetId();
+            tableData[i][1] = pets.get(i).getName();
+            tableData[i][2] = pets.get(i).getAge();
+            tableData[i][3] = pets.get(i).getSpecies();
+            tableData[i][4] = pets.get(i).getPrice();
+            tableData[i][5] = pets.get(i).getType();
+        }
 
         tableModel = new DefaultTableModel(tableData, columnNames) {
             @Override
@@ -299,6 +313,7 @@ public class ManagePetsPanel extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 AddPetDialog addPetDialog = new AddPetDialog();
                 addPetDialog.setVisible(true);
+                refreshTable(); // refresh table after adding new pet
             }
         });
 
@@ -349,9 +364,25 @@ public class ManagePetsPanel extends JPanel {
         typeField.setText(rowData[5]);
     }
 
-    //
-    // business logic methods
-    //
+    private void refreshTable() {
+        DefaultTableModel model = tableModel;
+        model.setRowCount(0); // clear table
+
+        // load updated arraylist
+        ArrayList<Pet> pets = petManager.getPetData();
+
+        for (Pet pet : pets) {
+            Object[] row = new Object[6];
+            row[0] = pet.getPetId();
+            row[1] = pet.getName();
+            row[2] = pet.getAge();
+            row[3] = pet.getSpecies();
+            row[4] = pet.getPrice();
+            row[5] = pet.getType();
+
+            model.addRow(row);
+        }
+    }
 
     private JPanel headerPanel;
     private JLabel managePetLabel;

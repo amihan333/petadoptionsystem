@@ -287,13 +287,42 @@ public class AddPetDialog extends JDialog {
                     return;
                 }
 
+                // validate string inputs
                 String petName = petNameField.getText();
-                String petAge = ageField.getText();
+                String petAgeString = ageField.getText();
+                String priceString = priceField.getText();
 
                 if (!petManager.validatePetName(petName)) {
                     displayInvalidPetNameMessage();
                     return;
                 }
+
+                if (!petManager.validatePetAge(petAgeString)) {
+                    JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
+                    return;
+                }
+
+                if (!petManager.validatePetPrice(priceString)) {
+                    JOptionPane.showMessageDialog(null, "Price must not be negative or exceed 100000");
+                    return;
+                }
+
+                
+                String ageUnit = "";
+                // singular o plural na month or year
+                if (Integer.parseInt(petAgeString) > 1) {
+                    ageUnit = ageUnitComboBox.getSelectedItem().toString() + "s";
+                } else {
+                    ageUnit = ageUnitComboBox.getSelectedItem().toString();
+                }
+
+                String species = speciesField.getText();
+                String petType = petTypeComboBox.getSelectedItem().toString();
+                String finalAge = petAgeString + " "  + ageUnit;
+
+                petManager.addPet(petName, finalAge, species, priceString, petType);
+                JOptionPane.showMessageDialog(null, "Successfully added pet");
+                dispose();
             }
         });
     }
