@@ -211,7 +211,7 @@ public class AdoptionRecordPanel extends JPanel {
     }
 
     private void addEventListeners() {
-
+        
     }
 
     // global gui components

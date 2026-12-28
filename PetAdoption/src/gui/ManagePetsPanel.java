@@ -1,10 +1,12 @@
 package gui;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
 import java.awt.event.*;
+import javax.swing.event.ListSelectionEvent;
 
 public class ManagePetsPanel extends JPanel {
     
@@ -315,7 +317,41 @@ public class ManagePetsPanel extends JPanel {
                 processAdoptionDialog.setVisible(true);
             }
         });
+
+        petListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && petListTable.getSelectedRow() != -1) {
+                    int selectedRow = petListTable.getSelectedRow();
+                    
+                    // get values from each column of selected row and strore it in string array
+                    int columnCount = petListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = petListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    // populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
     }
+
+    //
+    // gui helper methods
+    //
+    private void populateTextFields(String[] rowData) {
+        petIdField.setText(rowData[0]);
+        nameField.setText(rowData[1]);
+        ageField.setText(rowData[2]);
+        speciesField.setText(rowData[3]);
+        priceField.setText(rowData[4]);
+        typeField.setText(rowData[5]);
+    }
+
+    //
+    // business logic methods
+    //
 
     private JPanel headerPanel;
     private JLabel managePetLabel;

@@ -1,14 +1,18 @@
 package gui;
 
 import javax.swing.*;
-
-import model.User;
-
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 
+import model.User;
+import manager.UserManager;
+
+
 public class LoginFrame extends JFrame {
+
+    // user manager contains business logic
+    private UserManager userManager = new UserManager();
 
     public LoginFrame() {
         setTitle("Login Form");
@@ -207,7 +211,18 @@ public class LoginFrame extends JFrame {
                     return;
                 }
 
-                loginUser();
+                // get user credentials from fields
+                String username = usernameField.getText().trim();
+                String password = new String(passwordField.getPassword());
+                if (userManager.loginUser(username, password.trim())) {
+                    // success, show PetAdoptionSystemFrame and return
+                    PetAdoptionSystemFrame petAdoptionSystemFrame = new PetAdoptionSystemFrame(username);
+                    petAdoptionSystemFrame.setVisible(true); 
+                    dispose();
+                } else {
+                    // not successful
+                    JOptionPane.showMessageDialog(null, "Invalid Credentials");
+                }
             }
         });
     }
@@ -230,10 +245,6 @@ public class LoginFrame extends JFrame {
         passwordToggleButton.setText("Show");
     }
 
-
-    //
-    // business logic methods
-    //
     private boolean hasEmptyFields() {
         boolean emptyUsernameField = usernameField.getText().isBlank();
 
@@ -242,57 +253,6 @@ public class LoginFrame extends JFrame {
 
         return emptyUsernameField || emptyPasswordField;
     }
-
-    private String decryptPassword(String encryptedPassword) {
-        String result = "";
-        int shift = 5;
-
-        for (char ch : encryptedPassword.toCharArray()) {
-            if (Character.isLetter(ch)) {
-                // Determine ASCII starting point ('A' = 65, 'a' = 97)
-                char base = Character.isUpperCase(ch) ? 'A' : 'a';
-                
-                // Shift character and wrap around the 26-letter alphabet
-                char unshifted = (char) (((ch - base - shift + 26) % 26) + base);
-                result += unshifted;
-            } else {
-                // Keep spaces, numbers, and symbols unchanged
-                result += ch;
-            }
-        }
-        return result;
-    }
-
-        private void loginUser() {
-            // get user credentials from fields
-            String username = usernameField.getText();
-            String password = new String(passwordField.getPassword());
-
-            // read data from user file and compare
-            try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
-                String line;
-                while ((line = reader.readLine  ()) != null) {
-                    // pass data to a User object
-                    String[] userData = line.split("\\|", -1);
-                    User user = new User(userData[0], userData[1], userData[2]);
-
-                    // compare entered credentials to each user entry\
-                    if (username.equals(user.getUsername()) && 
-                        password.equals(decryptPassword(user.getEncryptedPassword()))) {
-                        // success, show PetAdoptionSystemFrame and return
-                        PetAdoptionSystemFrame petAdoptionSystemFrame = new PetAdoptionSystemFrame();
-                        petAdoptionSystemFrame.setVisible(true); 
-                        dispose(); 
-                        return;      
-                    }
-                }
-                // if none match, show message dialog
-                JOptionPane.showMessageDialog(null, "Invalid Credentials");
-
-            } catch(IOException e) {
-                System.out.println(e.getMessage());
-            }
-        }
 
     // global gui components
     private JTextField usernameField;

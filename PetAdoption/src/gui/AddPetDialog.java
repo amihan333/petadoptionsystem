@@ -3,6 +3,10 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.*;
+
+import model.Pet;
+import manager.PetManager;
 
 /*
 mau ni ang mu pop up kapag mu pindot ang user 
@@ -11,6 +15,9 @@ kapag mag add ug adopter jdialog japon
  */
 
 public class AddPetDialog extends JDialog {
+
+    private final PetManager petManager = new PetManager();
+
     public AddPetDialog() {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
@@ -262,6 +269,52 @@ public class AddPetDialog extends JDialog {
                 dispose();
             }
         });
+
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (hasEmptyFields()) {
+                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                    return;
+                }
+
+                String petName = petNameField.getText();
+                if (!petManager.validatePetName(petName)) {
+                    displayInvalidPetNameMessage();
+                    return;
+                }
+            }
+        });
+    }
+
+    //
+    // helper gui methods
+    //
+    private void displayInvalidPetNameMessage() {
+        JOptionPane.showMessageDialog(null, 
+            "Pet name should have:\n" +
+            " - no numbers\n" +
+            " - no special characters\n" +
+            " - start and end with letters\n" +
+            " - between 2 and 20 characters"
+        );
+    }
+
+    private boolean hasEmptyFields() {
+        boolean emptyPetNameField = petNameField.getText().isBlank();
+        boolean emptySpeciesField = speciesField.getText().isBlank();
+        boolean emptyPriceField = priceField.getText().isBlank();
+        boolean emptyAgeField = ageField.getText().isBlank();
+        boolean noPetTypeSelected = petTypeComboBox.getSelectedIndex() == -1;
+        boolean noAgeUnitSelected = ageUnitComboBox.getSelectedIndex() == -1;
+
+        return emptyPetNameField ||
+        emptySpeciesField ||
+        emptyPriceField ||
+        emptyAgeField ||
+        noPetTypeSelected ||
+        noAgeUnitSelected;
+
     }
 
     private JPanel headerPanel;

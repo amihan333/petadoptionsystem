@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 
 public class PetAdoptionSystemFrame extends JFrame {
+    private String currentUser;
      
     // panels for cardlayout
     private DashboardPanel dashboardPanel = new DashboardPanel();
@@ -13,7 +14,9 @@ public class PetAdoptionSystemFrame extends JFrame {
     private AdoptionRecordPanel adoptionRecordPanel = new AdoptionRecordPanel();
 
 
-    public PetAdoptionSystemFrame() {
+    public PetAdoptionSystemFrame(String currentUser) {
+        this.currentUser = currentUser; // store ang pangalan sa nag login
+        dashboardPanel.setWelcomeLabel("Welcome: " + currentUser); // i display ang pangalan na dashboard
         setTitle("Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
         setSize(1200, 700);
@@ -241,6 +244,10 @@ public class PetAdoptionSystemFrame extends JFrame {
         login.setVisible(true);
     }
 
+    public void setCurrentUser(String username) {
+        currentUser = username;
+    }
+
     // global gui components:
     private JPanel sidePanel;
     private JPanel sideButtonContentPanel;
@@ -254,9 +261,4 @@ public class PetAdoptionSystemFrame extends JFrame {
     private JLabel petAdoptionLabel;
     private JPanel contentPanel;
     private JButton selectedSideButton = null;
-
-    // MAIN METHOD FOR TESTING
-    public static void main(String[] args) {
-        new PetAdoptionSystemFrame().setVisible(true);
-    }
 }

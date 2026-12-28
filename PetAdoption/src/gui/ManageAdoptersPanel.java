@@ -1,6 +1,8 @@
 package gui;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
@@ -298,7 +300,41 @@ public class ManageAdoptersPanel extends JPanel {
                 editAdopterDialog.setVisible(true);
             }
         });
+
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    //populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
     }
+    
+    // 
+    // gui helper methods
+    //
+    private void populateTextFields(String[] rowData) {
+        adopterIdField.setText(rowData[0]);
+        nameField.setText(rowData[1]);
+        ageField.setText(rowData[2]);
+        contactField.setText(rowData[3]);
+        addressField.setText(rowData[4]);
+        emailField.setText(rowData[5]);
+    }
+
+    //
+    // business logic methods
+    //
 
     private JPanel headerPanel;
     private JLabel manageAdopterLabel;

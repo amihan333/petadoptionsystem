@@ -32,7 +32,7 @@ public class DashboardPanel extends JPanel {
         dashboardLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         // create welcome user dashboard label
-        welcomeLabel = new JLabel("Wecome: ");
+        welcomeLabel = new JLabel("Welcome: ");
         welcomeLabel.setFont(new Font("Arial", Font.PLAIN, 16));
         welcomeLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
@@ -223,6 +223,19 @@ public class DashboardPanel extends JPanel {
     private void addEventListeners() {
 
     }
+
+    //
+    // gui helper methods
+    //
+
+    // i set ang welcome label sa pangalan sa nag login (tawagon sa PetAdoptionSystemFrame)
+    public void setWelcomeLabel(String text) {
+        welcomeLabel.setText(text);
+    }
+
+    //
+    // business logic methods
+    //
 
     // global gui components:
     private JPanel headerPanel;

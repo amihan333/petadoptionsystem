@@ -1,16 +1,16 @@
 package gui;
 
 import javax.swing.*;
-
-import model.User;
-
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 
+import model.User;
+import manager.UserManager;
+
 public class RegisterDialog extends JDialog {
 
-    
+    private final UserManager userManager = new UserManager();
 
     public RegisterDialog (JFrame parent, String title, boolean modal) {
         setBackground(Color.WHITE);
@@ -283,51 +283,51 @@ public class RegisterDialog extends JDialog {
         registerButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-            if (hasEmptyFields()) {
-                JOptionPane.showMessageDialog(null, "Do not leave empty fields");
-                return;
-            }
+                if (hasEmptyFields()) {
+                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                    return;
+                }
 
-            String username = createUsernameField.getText();
-            if (!validateUsername(username)) {
-                JOptionPane.showMessageDialog(null,
-                    "Your username should:\n" +
-                    " - start with a letter\n" +
-                    " - have no special characters\n" +
-                    " - have spaces only in the middle\n" +
-                    " - be between 3 and 20 characters long");
-                return;
-            }
+                // get enterted credentials from fields
+                String username = createUsernameField.getText();
+                String enteredPassword = new String(createPasswordField.getPassword());
+                String confirmPassword = new String(confirmPasswordField.getPassword());
+                String contact = contactField.getText();
 
-            if (isUsernameTaken(username)) {
-                JOptionPane.showMessageDialog(null, "This username is already taken");
-                return;
-            }
+                // validate each
+                if (!userManager.validateUsername(username)) {
+                    displayInvalidUsernameMessage();
+                    return;
+                }
+
+                if (userManager.isUsernameTaken(username)) {
+                    JOptionPane.showMessageDialog(null, "This username is already taken");
+                    return;
+                }
             
-            String enteredPassword = new String(createPasswordField.getPassword());
-            if (!validatePassword(enteredPassword)) {
-                JOptionPane.showMessageDialog(null, 
-                    "Your password should have:\n" +
-                    " - at least one digit\n" +
-                    " - at least one lowercase letter\n" +
-                    " - at least one uppercase letter\n" +
-                    " - at least one special character (@#$%^&+=!)\n" +
-                    " - minimum of 8 and maximum of 20 characters");
-                return;
-            }
+            
+                if (!userManager.validatePassword(enteredPassword)) {
+                    displayInvalidPasswordMessage();
+                    return;
+                }
 
-            if (!checkMatchingPassword()) {
-                JOptionPane.showMessageDialog(null, "Password does not match");
-                return;
-            }
+                if (!userManager.checkMatchingPassword(enteredPassword, confirmPassword)) {
+                    JOptionPane.showMessageDialog(null, "Password does not match");
+                    return;
+                }
 
-            String contact = contactField.getText();
-            if (!validateContact(contact)) {
-                JOptionPane.showMessageDialog(null, "Contact number format should be 09XXXXXXXXX");
-                return;
-            }
+            
+                if (!userManager.validateContact(contact)) {
+                    JOptionPane.showMessageDialog(null, "Contact number format should be 09XXXXXXXXX");
+                    return;
+                }
 
-            registerUser();
+                // if register is successful, show success message then close the register dialog
+                if (userManager.registerUser(username, enteredPassword, contact)) {
+                    JOptionPane.showMessageDialog(null, "Registration successful");
+                    dispose();
+                }
+            
             }
         });
     }
@@ -355,9 +355,27 @@ public class RegisterDialog extends JDialog {
         confirmPasswordToggleButton.setText("Show");
     }
 
-    //
-    // business logic methods
-    //
+    private void displayInvalidUsernameMessage() {
+        JOptionPane.showMessageDialog(null,
+            "Your username should:\n" +
+            " - start with a letter\n" +
+            " - have no special characters\n" +
+            " - have spaces only in the middle\n" +
+            " - be between 3 and 20 characters long"
+        );
+    }
+
+    private void displayInvalidPasswordMessage() {
+        JOptionPane.showMessageDialog(null, 
+            "Your password should have:\n" +
+            " - at least one digit\n" +
+            " - at least one lowercase letter\n" +
+            " - at least one uppercase letter\n" +
+            " - at least one special character (@#$%^&+=!)\n" +
+            " - minimum of 8 and maximum of 20 characters"
+        );
+    }
+
     private boolean hasEmptyFields() {
         boolean emptyUsernameField = createUsernameField.getText().isBlank();
 
@@ -374,104 +392,6 @@ public class RegisterDialog extends JDialog {
         emptyConfirmPasswordField ||
         emptyContactField;
     }
-
-    private boolean validatePassword(String password) {
-        if (password.isBlank()) {
-            return false;
-        }
-
-        // compare entered password with regex pattern
-        return password.matches(PASSWORD_PATTERN);
-    }
-
-    private boolean validateUsername(String username) {
-        if (username.isBlank()) {
-            return false;
-        }
-        
-        // compare entered username with regex pattern
-        return username.matches(USERNAME_PATTERN);
-    }
-
-    private boolean isUsernameTaken(String username) {
-        // check user file if there is a matching username
-        try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
-            String line;
-            
-            while ((line = reader.readLine()) != null) {
-                String[] userData = line.split("\\|", -1);
-                User user = new User(userData[0], userData[1], userData[2]);
-
-                // compare entered username to each usernames
-                if (username.equals(user.getUsername())) {
-                    return true;
-                }
-            }
-            
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
-        
-        return false;
-    }
-
-    private String encryptPassword(String password) {
-        // caesar cipher (AI ni)
-        String result = "";
-        int shift = 5;
-
-        for (char ch : password.toCharArray()) {
-            if (Character.isLetter(ch)) {
-                // Determine ASCII starting point ('A' = 65, 'a' = 97)
-                char base = Character.isUpperCase(ch) ? 'A' : 'a';
-                
-                // Shift character and wrap around the 26-letter alphabet
-                char shifted = (char) ((ch - base + shift) % 26 + base);
-                result += shifted;
-            } else {
-                // Keep spaces, numbers, and symbols unchanged
-                result += ch;
-            }
-        }
-        return result;
-    }
-
-    private boolean checkMatchingPassword() {
-        String createPassword = new String(createPasswordField.getPassword());
-        String confirmPassword = new String(confirmPasswordField.getPassword());
-
-        return createPassword.equals(confirmPassword);
-    }
-
-    private boolean validateContact(String contact) {
-        return contact.matches(CONTACT_PATTERN);
-    }
-
-    private void registerUser() {
-        // get user credentials from fields
-        String username = createUsernameField.getText();
-        String password = new String(createPasswordField.getPassword());
-        String encrytedPassword = encryptPassword(password);
-        String contact = contactField.getText();
-
-        // write to file
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
-            String registerEntry = 
-            username + "|" + encrytedPassword + "|" + contact;
-
-            writer.write(registerEntry);
-            writer.newLine();
-            // show success message then close the register dialog
-            JOptionPane.showMessageDialog(null, "Registration successful");
-            dispose();
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        } 
-    }
-    private static final String USERNAME_PATTERN = "^[a-zA-Z][a-zA-Z0-9.-_ ]{1,18}[a-zA-Z0-9]$";
-    private static final String PASSWORD_PATTERN = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!]).{8,20}$";
-    private static final String CONTACT_PATTERN = "^09[0-9]{9}$";
-
 
     //global gui components
     private JTextField createUsernameField;
