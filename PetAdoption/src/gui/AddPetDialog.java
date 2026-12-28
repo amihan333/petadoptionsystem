@@ -68,7 +68,16 @@ public class AddPetDialog extends JDialog {
         choosePetTypeLabel.setFont(formFont);
 
         // create pet type combo box
-        String[] samplePetTypes = {"CAT", "DOG", "WHALE"};
+        String[] samplePetTypes = {
+            "Cat", 
+            "Dog", 
+            "Rabbit",
+            "Hamster",
+            "Guinea Pig",
+            "Bird",
+            "Fish",
+            "Turtle"    
+        };
         petTypeComboBox = new JComboBox<>(samplePetTypes);
         petTypeComboBox.setFont(formFont);
 
@@ -279,6 +288,8 @@ public class AddPetDialog extends JDialog {
                 }
 
                 String petName = petNameField.getText();
+                String petAge = ageField.getText();
+
                 if (!petManager.validatePetName(petName)) {
                     displayInvalidPetNameMessage();
                     return;

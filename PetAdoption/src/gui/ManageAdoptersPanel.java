@@ -332,9 +332,6 @@ public class ManageAdoptersPanel extends JPanel {
         emailField.setText(rowData[5]);
     }
 
-    //
-    // business logic methods
-    //
 
     private JPanel headerPanel;
     private JLabel manageAdopterLabel;

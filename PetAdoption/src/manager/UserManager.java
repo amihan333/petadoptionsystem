@@ -2,16 +2,53 @@ package manager;
 
 import java.io.*;
 import javax.swing.*;
+import java.util.*;
 
 import gui.PetAdoptionSystemFrame;
 import model.User;
 
 public class UserManager {
 
+    // diri i load ang mga users gikan sa txt
+    private static final ArrayList<User> users = new ArrayList<>();
+
+    public UserManager() {
+        loadUsersFromFile();
+    }
+
     // regex patterns for validation
     private static final String USERNAME_PATTERN = "^[a-zA-Z][a-zA-Z0-9.-_ ]{1,18}[a-zA-Z0-9]$";
     private static final String PASSWORD_PATTERN = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!]).{8,20}$";
     private static final String CONTACT_PATTERN = "^09[0-9]{9}$";
+
+    private void loadUsersFromFile() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] userData = line.split("\\|", -1);
+                User user = new User(userData[0], userData[1], userData[2]);
+                users.add(user);
+            }
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private boolean saveUsersToFile() {
+        // save ang arraylist ug balik sa txt file
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
+            
+            for (User user: users) {
+                String line = user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact();
+                writer.write(line);
+                writer.newLine();
+            }
+            return true;
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
+    }
     
     // login logic methods
     public String decryptPassword(String encryptedPassword) {
@@ -35,23 +72,12 @@ public class UserManager {
     }
 
     public boolean loginUser(String username, String password) {
-        // read data from user file and compare
-        try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
-            String line;
-            while ((line = reader.readLine  ()) != null) {
-                // pass data to a User object
-                String[] userData = line.split("\\|", -1);
-                User user = new User(userData[0], userData[1], userData[2]);
-
-                // compare entered credentials to each user entry
-                if (username.equals(user.getUsername()) && 
-                    password.equals(decryptPassword(user.getEncryptedPassword()))) {
-                    return true;     
-                }
+        for (User user: users) {
+            // compare entered credentials to each user 
+            if (username.equals(user.getUsername()) && 
+                password.equals(decryptPassword(user.getEncryptedPassword()))) {
+                return true;     
             }
-
-        } catch(IOException e) {
-            System.out.println(e.getMessage());
         }
         return false;
     }
@@ -67,24 +93,13 @@ public class UserManager {
     }
 
     public boolean isUsernameTaken(String username) {
-        // check user file if there is a matching username
-        try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
-            String line;
-            
-            while ((line = reader.readLine()) != null) {
-                String[] userData = line.split("\\|", -1);
-                User user = new User(userData[0], userData[1], userData[2]);
-
-                // compare entered username to each usernames
-                if (username.equals(user.getUsername())) {
+        // check users arraylist if there is a matching username
+        for (User user: users) {
+            // compare entered username to each usernames
+            if (username.equals(user.getUsername())) {
                     return true;
-                }
             }
-            
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
-        
         return false;
     }
 
@@ -127,19 +142,11 @@ public class UserManager {
     }
 
     public boolean registerUser(String username, String password, String contact) {
-        String encrytedPassword = encryptPassword(password);
+        // encrypt password
+        String encryptedPassword = encryptPassword(password);
+        User user = new User(username, encryptedPassword, contact);
+        users.add(user);
 
-        // write to file
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
-            String registerEntry = 
-            username + "|" + encrytedPassword + "|" + contact;
-
-            writer.write(registerEntry);
-            writer.newLine();
-            return true;
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-            return false;
-        } 
+        return saveUsersToFile(); 
     }
 }

@@ -3,9 +3,7 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.io.*;
 
-import model.User;
 import manager.UserManager;
 
 public class RegisterDialog extends JDialog {
