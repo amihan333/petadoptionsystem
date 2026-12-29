@@ -3,8 +3,16 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.*;
+
+import model.User;
+import manager.UserManager;
+
 
 public class LoginFrame extends JFrame {
+
+    // user manager contains business logic
+    private UserManager userManager = new UserManager();
 
     public LoginFrame() {
         setTitle("Login Form");
@@ -194,6 +202,29 @@ public class LoginFrame extends JFrame {
                 showRegisterDialog(thisFrame);
             }
         });
+
+        loginButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (hasEmptyFields()) {
+                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                    return;
+                }
+
+                // get user credentials from fields
+                String username = usernameField.getText().trim();
+                String password = new String(passwordField.getPassword());
+                if (userManager.loginUser(username, password.trim())) {
+                    // success, show PetAdoptionSystemFrame and return
+                    PetAdoptionSystemFrame petAdoptionSystemFrame = new PetAdoptionSystemFrame(username);
+                    petAdoptionSystemFrame.setVisible(true); 
+                    dispose();
+                } else {
+                    // not successful
+                    JOptionPane.showMessageDialog(null, "Invalid Credentials");
+                }
+            }
+        });
     }
 
     //
@@ -214,12 +245,13 @@ public class LoginFrame extends JFrame {
         passwordToggleButton.setText("Show");
     }
 
-
-    //
-    // business logic methods
-    //
     private boolean hasEmptyFields() {
-        return false;
+        boolean emptyUsernameField = usernameField.getText().isBlank();
+
+        String password = new String(passwordField.getPassword());
+        boolean emptyPasswordField = password.isBlank(); 
+
+        return emptyUsernameField || emptyPasswordField;
     }
 
     // global gui components
@@ -236,4 +268,5 @@ public class LoginFrame extends JFrame {
     private JLabel noAccountLabel;
     private JButton registerNowButton;
     private JFrame thisFrame = this;
+     
 }

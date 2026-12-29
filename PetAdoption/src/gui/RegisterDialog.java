@@ -4,9 +4,11 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
+import manager.UserManager;
+
 public class RegisterDialog extends JDialog {
 
-    
+    private final UserManager userManager = new UserManager();
 
     public RegisterDialog (JFrame parent, String title, boolean modal) {
         setBackground(Color.WHITE);
@@ -275,6 +277,57 @@ public class RegisterDialog extends JDialog {
                 }
             }
         });
+
+        registerButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (hasEmptyFields()) {
+                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                    return;
+                }
+
+                // get enterted credentials from fields
+                String username = createUsernameField.getText();
+                String enteredPassword = new String(createPasswordField.getPassword());
+                String confirmPassword = new String(confirmPasswordField.getPassword());
+                String contact = contactField.getText();
+
+                // validate each
+                if (!userManager.validateUsername(username)) {
+                    displayInvalidUsernameMessage();
+                    return;
+                }
+
+                if (userManager.isUsernameTaken(username)) {
+                    JOptionPane.showMessageDialog(null, "This username is already taken");
+                    return;
+                }
+            
+            
+                if (!userManager.validatePassword(enteredPassword)) {
+                    displayInvalidPasswordMessage();
+                    return;
+                }
+
+                if (!userManager.checkMatchingPassword(enteredPassword, confirmPassword)) {
+                    JOptionPane.showMessageDialog(null, "Password does not match");
+                    return;
+                }
+
+            
+                if (!userManager.validateContact(contact)) {
+                    JOptionPane.showMessageDialog(null, "Contact number format should be 09XXXXXXXXX");
+                    return;
+                }
+
+                // if register is successful, show success message then close the register dialog
+                if (userManager.registerUser(username, enteredPassword, contact)) {
+                    JOptionPane.showMessageDialog(null, "Registration successful");
+                    dispose();
+                }
+            
+            }
+        });
     }
 
     //
@@ -300,11 +353,42 @@ public class RegisterDialog extends JDialog {
         confirmPasswordToggleButton.setText("Show");
     }
 
-    //
-    // business logic methods
-    //
+    private void displayInvalidUsernameMessage() {
+        JOptionPane.showMessageDialog(null,
+            "Your username should:\n" +
+            " - start with a letter\n" +
+            " - have no special characters\n" +
+            " - have spaces only in the middle\n" +
+            " - be between 3 and 20 characters long"
+        );
+    }
+
+    private void displayInvalidPasswordMessage() {
+        JOptionPane.showMessageDialog(null, 
+            "Your password should have:\n" +
+            " - at least one digit\n" +
+            " - at least one lowercase letter\n" +
+            " - at least one uppercase letter\n" +
+            " - at least one special character (@#$%^&+=!)\n" +
+            " - minimum of 8 and maximum of 20 characters"
+        );
+    }
+
     private boolean hasEmptyFields() {
-        return false;
+        boolean emptyUsernameField = createUsernameField.getText().isBlank();
+
+        String createPassword = new String(createPasswordField.getPassword());
+        boolean emptyCreatePasswordField = createPassword.isBlank();
+
+        String confirmPassword = new String(confirmPasswordField.getPassword());
+        boolean emptyConfirmPasswordField = confirmPassword.isBlank();
+
+        boolean emptyContactField = contactField.getText().isBlank();
+
+        return emptyUsernameField ||
+        emptyCreatePasswordField ||
+        emptyConfirmPasswordField ||
+        emptyContactField;
     }
 
     //global gui components

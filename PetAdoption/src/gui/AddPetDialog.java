@@ -3,6 +3,10 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.*;
+
+import model.Pet;
+import manager.PetManager;
 
 /*
 mau ni ang mu pop up kapag mu pindot ang user 
@@ -11,7 +15,10 @@ kapag mag add ug adopter jdialog japon
  */
 
 public class AddPetDialog extends JDialog {
-    public AddPetDialog() {
+
+    private PetManager petManager;
+
+    public AddPetDialog(PetManager petManager) {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
@@ -19,6 +26,7 @@ public class AddPetDialog extends JDialog {
         setModal(true);
         setLocationRelativeTo(null);
 
+        this.petManager = petManager;
         createComponents();
         setupLayout();
         addEventListeners();
@@ -61,7 +69,16 @@ public class AddPetDialog extends JDialog {
         choosePetTypeLabel.setFont(formFont);
 
         // create pet type combo box
-        String[] samplePetTypes = {"CAT", "DOG", "WHALE"};
+        String[] samplePetTypes = {
+            "Cat", 
+            "Dog", 
+            "Rabbit",
+            "Hamster",
+            "Guinea Pig",
+            "Bird",
+            "Fish",
+            "Turtle"    
+        };
         petTypeComboBox = new JComboBox<>(samplePetTypes);
         petTypeComboBox.setFont(formFont);
 
@@ -262,6 +279,83 @@ public class AddPetDialog extends JDialog {
                 dispose();
             }
         });
+
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (hasEmptyFields()) {
+                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
+                    return;
+                }
+
+                // validate string inputs
+                String petName = petNameField.getText();
+                String petAgeString = ageField.getText();
+                String priceString = priceField.getText();
+
+                if (!petManager.validatePetName(petName)) {
+                    displayInvalidPetNameMessage();
+                    return;
+                }
+
+                if (!petManager.validatePetAge(petAgeString)) {
+                    JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
+                    return;
+                }
+
+                if (!petManager.validatePetPrice(priceString)) {
+                    JOptionPane.showMessageDialog(null, "Price must not be negative or exceed 100000");
+                    return;
+                }
+
+                
+                String ageUnit = "";
+                // singular o plural na month or year
+                if (Integer.parseInt(petAgeString) > 1) {
+                    ageUnit = ageUnitComboBox.getSelectedItem().toString() + "s";
+                } else {
+                    ageUnit = ageUnitComboBox.getSelectedItem().toString();
+                }
+
+                String species = speciesField.getText();
+                String petType = petTypeComboBox.getSelectedItem().toString();
+                String finalAge = petAgeString + " "  + ageUnit;
+
+                petManager.addPet(petName, finalAge, species, priceString, petType);
+                JOptionPane.showMessageDialog(null, "Successfully added pet");
+                dispose();
+            }
+        });
+    }
+
+    //
+    // helper gui methods
+    //
+    private void displayInvalidPetNameMessage() {
+        JOptionPane.showMessageDialog(null, 
+            "Pet name should have:\n" +
+            " - no numbers\n" +
+            " - no special characters\n" +
+            " - start and end with letters\n" +
+            " - between 2 and 20 characters"
+        );
+    }
+
+    private boolean hasEmptyFields() {
+        boolean emptyPetNameField = petNameField.getText().isBlank();
+        boolean emptySpeciesField = speciesField.getText().isBlank();
+        boolean emptyPriceField = priceField.getText().isBlank();
+        boolean emptyAgeField = ageField.getText().isBlank();
+        boolean noPetTypeSelected = petTypeComboBox.getSelectedIndex() == -1;
+        boolean noAgeUnitSelected = ageUnitComboBox.getSelectedIndex() == -1;
+
+        return emptyPetNameField ||
+        emptySpeciesField ||
+        emptyPriceField ||
+        emptyAgeField ||
+        noPetTypeSelected ||
+        noAgeUnitSelected;
+
     }
 
     private JPanel headerPanel;

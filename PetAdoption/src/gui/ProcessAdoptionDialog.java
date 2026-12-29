@@ -132,8 +132,28 @@ public class ProcessAdoptionDialog extends JDialog {
     }
 
     private void addEventListeners() {
+        unselectButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                adopterListTable.clearSelection();
+            }
+        }); 
     
+        cancelButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        });
     }
+
+    //
+    // gui helper methods
+    //
+
+    //
+    // busineses logic methods
+    //
 
     private JPanel headerPanel;
     private JLabel processAdoptionLabel;

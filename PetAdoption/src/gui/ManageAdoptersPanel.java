@@ -1,12 +1,20 @@
 package gui;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
 import java.awt.event.*;
 
+import model.*;
+import manager.*;
+import java.util.*;
+
 public class ManageAdoptersPanel extends JPanel {
+
+    private final AdopterManager adopterManager = new AdopterManager();
     
     public ManageAdoptersPanel() {
         setBackground(Color.WHITE);
@@ -106,11 +114,18 @@ public class ManageAdoptersPanel extends JPanel {
             "Adopter ID:", "Name:", "Age:", "Contact:", "Address:", "Email:"
         };
 
-        Object[][] tableData = {
-            {"1", "Tyrone", "20", "09123456789", "Dahican", "tyrone@gmail.com"},
-            {"2", "Mark", "21", "09123456789", "Dahican", "mark@gmail.com"},
-            {"3", "Deniel", "22", "09123456789", "Dahican", "deniel@gmail.com"}
-        };
+        // display arraylist to table
+        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
+        Object[][] tableData = new Object[adopters.size()][6];
+
+        for (int i = 0; i < adopters.size(); i++) {
+            tableData[i][0] = adopters.get(i).getAdopterId();
+            tableData[i][1] = adopters.get(i).getName();
+            tableData[i][2] = adopters.get(i).getAge();
+            tableData[i][3] = adopters.get(i).getContact();
+            tableData[i][4] = adopters.get(i).getAddress();
+            tableData[i][5] = adopters.get(i).getEmail();
+        }
 
         tableModel = new DefaultTableModel(tableData, columnNames) {
             @Override
@@ -286,8 +301,9 @@ public class ManageAdoptersPanel extends JPanel {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                AddAdopterDialog addAdopterDialog = new AddAdopterDialog();
+                AddAdopterDialog addAdopterDialog = new AddAdopterDialog(adopterManager);
                 addAdopterDialog.setVisible(true);
+                refreshTable(); // refresh table after adding new adopter
             }
         });
 
@@ -296,8 +312,77 @@ public class ManageAdoptersPanel extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 EditAdopterDialog editAdopterDialog = new EditAdopterDialog();
                 editAdopterDialog.setVisible(true);
+                refreshTable(); // refresh table after editing adopter
             }
         });
+
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    //populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
+
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    //populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
+    }
+    
+    // 
+    // gui helper methods
+    //
+    private void populateTextFields(String[] rowData) {
+        adopterIdField.setText(rowData[0]);
+        nameField.setText(rowData[1]);
+        ageField.setText(rowData[2]);
+        contactField.setText(rowData[3]);
+        addressField.setText(rowData[4]);
+        emailField.setText(rowData[5]);
+    }
+
+    private void refreshTable() {
+        DefaultTableModel model = tableModel;
+        model.setRowCount(0); // clear table
+
+        // load updated arraylist
+        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
+
+        for (Adopter adopter : adopters) {
+            Object[] row = new Object[6];
+            row[0] = adopter.getAdopterId();
+            row[1] = adopter.getName();
+            row[2] = adopter.getAge();
+            row[3] = adopter.getContact();
+            row[4] = adopter.getAddress();
+            row[5] = adopter.getEmail();
+
+            model.addRow(row);
+        }
     }
 
     private JPanel headerPanel;
