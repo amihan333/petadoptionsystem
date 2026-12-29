@@ -50,3 +50,6 @@
 1050|Zeus|5 years|Great Dane|9000.0|Dog
 1051|deniel|22 Months|wakwak|123.0|Cat
 1051|deniel|20 Years|wakwak|200.0|Cat
+1052|Frians|2 Months|Belgian Mallinoi|25000.0|Dog
+1053|Kilven|1 Month|Koi|2900.0|Fish
+1054|Mady|2 Months|Chiuaua|2000.0|Dog
