@@ -1,4 +1,0 @@
-2,Mark,21,09123456789,Dahican,mark@gmail.com
-3,Deniel,22,09123456789,Dahican,deniel@gmail.com
-3,Kelvin,21,091234567892,Mati,kelvinguaping@gmail.com
-4,sabijon,19,0909090987,Mati,agent1@gmail.com
