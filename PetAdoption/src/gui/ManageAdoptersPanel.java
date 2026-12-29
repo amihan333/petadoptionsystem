@@ -301,7 +301,7 @@ public class ManageAdoptersPanel extends JPanel {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                AddAdopterDialog addAdopterDialog = new AddAdopterDialog();
+                AddAdopterDialog addAdopterDialog = new AddAdopterDialog(adopterManager);
                 addAdopterDialog.setVisible(true);
                 refreshTable(); // refresh table after adding new adopter
             }
