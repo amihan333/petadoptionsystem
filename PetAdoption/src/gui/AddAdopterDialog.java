@@ -8,9 +8,9 @@ import manager.AdopterManager;
 
 public class AddAdopterDialog extends JDialog {
 
-    private final AdopterManager adopterManager = new AdopterManager();
+    private final AdopterManager adopterManager;
 
-    public AddAdopterDialog() {
+    public AddAdopterDialog(AdopterManger adopterManager) {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
@@ -18,6 +18,7 @@ public class AddAdopterDialog extends JDialog {
         setModal(true);
         setLocationRelativeTo(null);
 
+        this.adopterManager = adopterManager;
         createComponents();
         setupLayout();
         addEventListeners();
