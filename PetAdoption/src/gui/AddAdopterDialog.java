@@ -10,7 +10,7 @@ public class AddAdopterDialog extends JDialog {
 
     private final AdopterManager adopterManager;
 
-    public AddAdopterDialog(AdopterManger adopterManager) {
+    public AddAdopterDialog(AdopterManager adopterManager) {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
