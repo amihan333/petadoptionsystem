@@ -333,6 +333,24 @@ public class ManageAdoptersPanel extends JPanel {
                 }
             }
         });
+
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    //populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
     }
     
     // 
