@@ -311,7 +311,7 @@ public class ManagePetsPanel extends JPanel {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                AddPetDialog addPetDialog = new AddPetDialog();
+                AddPetDialog addPetDialog = new AddPetDialog(petManager);
                 addPetDialog.setVisible(true);
                 refreshTable(); // refresh table after adding new pet
             }
