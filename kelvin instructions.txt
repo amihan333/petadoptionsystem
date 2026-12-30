@@ -5,6 +5,8 @@ Ang current version kay pag mag register mu adto sa diretso sa users.txt.
 I change ni na pag mag register, ma write sa staffRequest.txt instead (encrypt na daan ang password)
 Meaning dili pa sila official na staff, naa pa sa lain na file 
 
+Naay sariling datatype ang StaffRequest
+sa date subitted na String, gamit ug local date + formatter
 
 -- ManageStaffPanel 
 gi copy paste ra nako nis ManageAdopterPanel mao same ra layout, 
