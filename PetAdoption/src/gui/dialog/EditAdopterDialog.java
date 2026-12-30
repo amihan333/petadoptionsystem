@@ -1,15 +1,15 @@
-package gui;
+package gui.dialog;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-public class EditPetDialog extends JDialog {
-    public EditPetDialog() {
+public class EditAdopterDialog extends JDialog {
+    public EditAdopterDialog() {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
-        setTitle("Edit pet");
+        setTitle("Add adopter");
         setModal(true);
         setLocationRelativeTo(null);
 
@@ -26,11 +26,11 @@ public class EditPetDialog extends JDialog {
         headerPanel.setOpaque(false);
         headerPanel.setBorder(BorderFactory.createEmptyBorder(30, 10, 30, 10));
 
-        // create edit pet label
-        editPetLabel = new JLabel("Edit Pet");
-        editPetLabel.setForeground(mainColor);
-        editPetLabel.setFont(new Font("Arial", Font.BOLD, 26));
-        editPetLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        // create edit adopter label
+        addAdopterLabel = new JLabel("Edit Adopter");
+        addAdopterLabel.setForeground(mainColor);
+        addAdopterLabel.setFont(new Font("Arial", Font.BOLD, 26));
+        addAdopterLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         // create content Panel
         contentPanel = new JPanel(new GridBagLayout());
@@ -41,56 +41,50 @@ public class EditPetDialog extends JDialog {
         centeredFormPanel.setLayout(new GridBagLayout());
 
         Font formFont = new Font("Arial", Font.PLAIN, 16);
-        // (creating add pet form components)
-        // create edit pet name label
-        editPetNameLabel = new JLabel("Edit pet name:");
-        editPetNameLabel.setFont(formFont);
+        // create enter name label
+        editNameLabel = new JLabel("Enter name:");
+        editNameLabel.setFont(formFont);
 
-        // create pet name textfield
-        petNameField = new JTextField();
-        petNameField.setFont(formFont);
-
-        // create edit pet type label
-        editPetTypeLabel = new JLabel("Edit pet type:");
-        editPetTypeLabel.setFont(formFont);
-
-        // create pet type combo box
-        String[] samplePetTypes = {"CAT", "DOG", "WHALE"};
-        petTypeComboBox = new JComboBox<>(samplePetTypes);
-        petTypeComboBox.setFont(formFont);
-
-        // create edit species label
-        editSpeciesLabel = new JLabel("Edit species:");
-        editSpeciesLabel.setFont(formFont);
-
-        // create species textfield
-        speciesField = new JTextField();
-        speciesField.setFont(formFont);
-
-        // create edit price label
-        editPriceLabel = new JLabel("Edit price:");
-        editPriceLabel.setFont(formFont);
-
-        // create price textfield
-        priceField = new JTextField();
-        priceField.setFont(formFont);
+        // create name textfield
+        nameField = new JTextField();
+        nameField.setFont(formFont);
 
         // create edit age label
         editAgeLabel = new JLabel("Edit age:");
         editAgeLabel.setFont(formFont);
 
-        // create age number textfield
+        // create age textfield
         ageField = new JTextField();
         ageField.setFont(formFont);
 
-        // create age unit combo box (for month or years)
-        String[] units = {"Month", "Year"};
-        ageUnitComboBox = new JComboBox<>(units);
+        // create edit contact label
+        editContactLabel = new JLabel("Edit contact:");
+        editContactLabel.setFont(formFont);
+
+        // create contact textfield
+        contactField = new JTextField();
+        contactField.setFont(formFont);
+
+        // create edit address label
+        editAddressLabel = new JLabel("Edit address:");
+        editAddressLabel.setFont(formFont);
+
+        // create address textfield
+        addressField = new JTextField();
+        addressField.setFont(formFont);
+
+        // create edit email label
+        editEmailLabel = new JLabel("Edit email:");
+        editEmailLabel.setFont(formFont);
+
+        // create email textfield
+        emailField = new JTextField();
+        emailField.setFont(formFont);  
 
         // create buttonPanel
         buttonPanel = new JPanel();
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 30, 30));
-        
+
         // create RESET button
         resetButton = new JButton("RESET");
         resetButton.setFont(formFont);
@@ -111,103 +105,92 @@ public class EditPetDialog extends JDialog {
     }
 
     private void setupLayout() {
-        // add editPetLabel to headerPanel
-        headerPanel.add(editPetLabel, BorderLayout.CENTER);
+        // add addAdopterLabel to headerPanel
+        headerPanel.add(addAdopterLabel, BorderLayout.CENTER);
         
-        // add headerPanel to top of EditPetDialog
+        // add headerPanel to top of AddAdopterDialog
         add(headerPanel, BorderLayout.NORTH);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
 
-        // (add form components to centeredFormPanel)
-        // add editPetNameLabel to centeredFormPanel
+        // add editNameLabel to centeredFormPanel
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.LINE_END;
-        centeredFormPanel.add(editPetNameLabel, gbc);
+        centeredFormPanel.add(editNameLabel, gbc);
 
-        // add petNameField to centeredFormPanel
+        // add nameField to centeredFormPanel
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        centeredFormPanel.add(petNameField, gbc);
+        centeredFormPanel.add(nameField, gbc);
 
-        // add editPetTypeLabel to centeredFormPanel
+        // add editAgeLabel to centeredPanel
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.LINE_END;
-        centeredFormPanel.add(editPetTypeLabel, gbc);
+        centeredFormPanel.add(editAgeLabel, gbc);
 
-        // add petTypeComboBox to centeredFormPanel
+        // add ageField to centeredFormPanel
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        centeredFormPanel.add(petTypeComboBox, gbc);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        centeredFormPanel.add(ageField, gbc);
 
-        // add editSpeciesLabel to centeredFormPanel
+        // add editContactLabel to centeredFormPanel
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.LINE_END;
-        centeredFormPanel.add(editSpeciesLabel, gbc);
+        centeredFormPanel.add(editContactLabel, gbc);
 
-        // add speciesField to centeredFormPanel
+        // add contactField to centeredFormPanel
         gbc.gridx = 1;
         gbc.gridy = 2;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        centeredFormPanel.add(speciesField, gbc);
+        centeredFormPanel.add(contactField, gbc);
 
-        // add editPriceLabel to centeredFormPanel
+        // add editAddressLabel to centeredFormPanel
         gbc.gridx = 0; 
         gbc.gridy = 3;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.LINE_END;
-        centeredFormPanel.add(editPriceLabel, gbc);
+        centeredFormPanel.add(editAddressLabel, gbc);
         
-        // add priceField to centeredFormPanel
+        // add addressField to centeredFormPanel
         gbc.gridx = 1;
         gbc.gridy = 3;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        centeredFormPanel.add(priceField, gbc);
+        centeredFormPanel.add(addressField, gbc);
 
-        // add editAgeLabel to centeredFormPanel
+        // add editEmailLabel to centeredFormPanel
         gbc.gridx = 0;
         gbc.gridy = 4;
-        gbc.gridwidth = 2;
-        gbc.weightx = 0.0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        centeredFormPanel.add(editAgeLabel, gbc);
-
-        // add ageField to centeredFormPanel
-        gbc.gridx = 0;
-        gbc.gridy = 5;
         gbc.gridwidth = 1;
         gbc.weightx = 0.0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.LINE_END;
+        centeredFormPanel.add(editEmailLabel, gbc);
+
+        // add emailField to centeredFormPanel
+        gbc.gridx = 1;
+        gbc.gridy = 4;
+        gbc.gridwidth = 1;
+        gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.LINE_END;
-        centeredFormPanel.add(ageField, gbc);
-
-        // add ageUnitComboBox to centeredFormPanel
-        gbc.gridx = 1;
-        gbc.gridy = 5;
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        centeredFormPanel.add(ageUnitComboBox, gbc);
+        centeredFormPanel.add(emailField, gbc);
 
         // add buttons to buttonPanel
         buttonPanel.add(resetButton);
@@ -233,7 +216,7 @@ public class EditPetDialog extends JDialog {
         gbc.anchor = GridBagConstraints.NORTH;
         contentPanel.add(centeredFormPanel, gbc);
 
-        // add contentPanel to AddPetDialog
+        // add contentPanel to AddAdopterDialog
         add(contentPanel, BorderLayout.CENTER);
     }
 
@@ -241,26 +224,25 @@ public class EditPetDialog extends JDialog {
         cancelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                dispose();
+                dispose();     
             }
         });
     }
 
     private JPanel headerPanel;
-    private JLabel editPetLabel;
+    private JLabel addAdopterLabel;
     private JPanel contentPanel;
     private JPanel centeredFormPanel;
-    private JLabel editPetNameLabel;
-    private JTextField petNameField;
-    private JLabel editPetTypeLabel;
-    private JComboBox petTypeComboBox;
-    private JLabel editSpeciesLabel;
-    private JTextField speciesField;
-    private JLabel editPriceLabel;
-    private JTextField priceField;
+    private JLabel editNameLabel;
+    private JTextField nameField;
     private JLabel editAgeLabel;
     private JTextField ageField;
-    private JComboBox ageUnitComboBox;
+    private JLabel editContactLabel;
+    private JTextField contactField;
+    private JLabel editAddressLabel;
+    private JTextField addressField;
+    private JLabel editEmailLabel;
+    private JTextField emailField;
     private JPanel buttonPanel;
     private JButton resetButton;
     private JButton confirmButton;

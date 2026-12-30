@@ -53,3 +53,4 @@
 1052|Frians|2 Months|Belgian Mallinoi|25000.0|Dog
 1053|Kilven|1 Month|Koi|2900.0|Fish
 1054|Mady|2 Months|Chiuaua|2000.0|Dog
+1055|denial|2 Months|wakwak|2000.0|CAT

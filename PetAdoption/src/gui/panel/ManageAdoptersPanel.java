@@ -1,23 +1,21 @@
-package gui;
+package gui.panel;
 
 import javax.swing.*;
-import javax.swing.event.ListSelectionListener;
+import javax.swing.event.*;
 import javax.swing.table.DefaultTableModel;
-
 import java.awt.*;
 import java.awt.event.*;
-import javax.swing.event.ListSelectionEvent;
 
 import model.*;
 import manager.*;
 import java.util.*;
+import gui.dialog.*;
 
-public class ManagePetsPanel extends JPanel {
+public class ManageAdoptersPanel extends JPanel {
 
-    private final PetManager petManager = new PetManager();
+    private final AdopterManager adopterManager = new AdopterManager();
     
-    
-    public ManagePetsPanel() {
+    public ManageAdoptersPanel() {
         setBackground(Color.WHITE);
         setLayout(new BorderLayout());
 
@@ -31,109 +29,101 @@ public class ManagePetsPanel extends JPanel {
         headerPanel = new JPanel();
         headerPanel.setLayout(new BorderLayout());
         headerPanel.setOpaque(false);
-        Color mainColor = new Color(15, 82, 186);
 
-        // create manage pet label
-        managePetLabel = new JLabel("Manage Pets");
-        managePetLabel.setFont(new Font("Arial", Font.BOLD, 26));
-        managePetLabel.setForeground(mainColor);
-        managePetLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        // create manage adopter label
+        manageAdopterLabel = new JLabel("Manage Adopters");
+        manageAdopterLabel.setFont(new Font("Arial", Font.BOLD, 26));
+        manageAdopterLabel.setForeground(new Color(15, 82, 186));
+        manageAdopterLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-        // create pet id label
+        // create adopter id label
         Font fieldLabelFont = new Font("Arial", Font.PLAIN, 18);
-        petIdLabel = new JLabel("Pet ID:");
-        petIdLabel.setFont(fieldLabelFont);
+        adopterIdLabel = new JLabel("Adopter ID:");
+        adopterIdLabel.setFont(fieldLabelFont);
 
-        // create pet id field
-        petIdField = new JTextField();
-        petIdField.setEditable(false);
+        // create adopter id textfield
+        adopterIdField = new JTextField();
+        adopterIdField.setEditable(false);
 
         // create name label
         nameLabel = new JLabel("Name:");
         nameLabel.setFont(fieldLabelFont);
 
-        // create name field
+        // create name textfield
         nameField = new JTextField();
         nameField.setEditable(false);
-
-        // create type label
-        typeLabel = new JLabel("Type:");
-        typeLabel.setFont(fieldLabelFont);
-
-        // create type field
-        typeField = new JTextField();
-        typeField.setEditable(false);
-
-        // create speicies label
-        speciesLabel = new JLabel("Species:");
-        speciesLabel.setFont(fieldLabelFont);
-
-        // create species field
-        speciesField = new JTextField();
-        speciesField.setEditable(false);
-        
-        // create price label
-        priceLabel = new JLabel("Price:");
-        priceLabel.setFont(fieldLabelFont);
-
-        // create price field
-        priceField = new JTextField();
-        priceField.setEditable(false);
 
         // create age label
         ageLabel = new JLabel("Age:");
         ageLabel.setFont(fieldLabelFont);
 
-        // create age field
+        // create age textfield
         ageField = new JTextField();
         ageField.setEditable(false);
 
-        // buttons
+        // create contact label
+        contactLabel = new JLabel("Contact:");
+        contactLabel.setFont(fieldLabelFont);
+
+        // create contact textfield
+        contactField = new JTextField();
+        contactField.setEditable(false);
+
+        // create address label
+        addressLabel = new JLabel("Address:");
+        addressLabel.setFont(fieldLabelFont);
+
+        // create address textfield
+        addressField = new JTextField();
+        addressField.setEditable(false);
+        
+        // create email label
+        emailLabel = new JLabel("Email:");
+        emailLabel.setFont(fieldLabelFont);
+
+        // create email textField
+        emailField = new JTextField();
+        emailField.setEditable(false);
+
+        // (buttons)
         // create add button
         Font buttonFont = new Font("Arial", Font.PLAIN, 18);
         addButton = new JButton("ADD");
-        addButton.setBackground(mainColor);
+        addButton.setBackground(new Color(15, 82, 186));
         addButton.setForeground(Color.WHITE);
         addButton.setFont(buttonFont);
 
         // create editButton
         editButton = new JButton("EDIT");
-        editButton.setBackground(mainColor);
+        editButton.setBackground(new Color(15, 82, 186));
         editButton.setForeground(Color.WHITE);
         editButton.setFont(buttonFont);
 
         // create remove button
         removeButton = new JButton("REMOVE");
-        removeButton.setBackground(mainColor);
+        removeButton.setBackground(new Color(15, 82, 186));
         removeButton.setForeground(Color.WHITE);
         removeButton.setFont(buttonFont);
 
-        // create process adoption button
-        processAdoptionButton = new JButton("PROCESS ADOPTION");
-        processAdoptionButton.setBackground(mainColor);
-        processAdoptionButton.setForeground(Color.WHITE);
-        processAdoptionButton.setFont(buttonFont);
-
-        // create pet list label
-        petListLabel = new JLabel("Pet List:");
+        // create adopter list label
+        adopterListLabel = new JLabel("Adopter List:");
         
-        // create pet list table
-        
+        // create adopter list table
         String[] columnNames = {
-            "Pet ID:", "Pet Name", "Pet Age:", "Species:", "Price:", "Pet Type:"
+            "Adopter ID:", "Name:", "Age:", "Contact:", "Address:", "Email:"
         };
 
         // display arraylist to table
-        ArrayList<Pet> pets = petManager.getPetData();
-        Object[][] tableData = new Object[pets.size()][6];
+        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
+        Object[][] tableData = new Object[adopters.size()][6];
 
-        for(int i = 0; i < pets.size(); i++) {
-            tableData[i][0] = pets.get(i).getPetId();
-            tableData[i][1] = pets.get(i).getName();
-            tableData[i][2] = pets.get(i).getAge();
-            tableData[i][3] = pets.get(i).getSpecies();
-            tableData[i][4] = pets.get(i).getPrice();
-            tableData[i][5] = pets.get(i).getType();
+        for (int i = 0; i < adopters.size(); i++) {
+            tableData[i][0] = adopters.get(i).getAdopterId();
+            tableData[i][1] = adopters.get(i).getName();
+            tableData[i][2] = adopters.get(i).getAge();
+            tableData[i][3] = adopters.get(i).getContact();
+            tableData[i][4] = adopters.get(i).getAddress();
+            tableData[i][5] = adopters.get(i).getEmail();
         }
 
         tableModel = new DefaultTableModel(tableData, columnNames) {
@@ -143,9 +133,9 @@ public class ManagePetsPanel extends JPanel {
             }
         };
 
-        petListTable = new JTable(tableModel);
-        petListTable.getTableHeader().setReorderingAllowed(false);
-        petListTable.getTableHeader().setResizingAllowed(false);
+        adopterListTable = new JTable(tableModel);
+        adopterListTable.getTableHeader().setReorderingAllowed(false);
+        adopterListTable.getTableHeader().setResizingAllowed(false);
         
         // create content panel
         contentPanel = new JPanel();
@@ -173,29 +163,29 @@ public class ManagePetsPanel extends JPanel {
 
     private void setupLayout() {
         // setup the header
-        // add managePetLabel to headerPanel
-        headerPanel.add(managePetLabel, BorderLayout.CENTER);
+        // add manageAdopterLabel to headerPanel
+        headerPanel.add(manageAdopterLabel, BorderLayout.CENTER);
         headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
 
-        // (setting up form using gridbaglayouts)
+        // setting up form using gridbaglayouts
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
         // (setup left form panel)
-        // add petIdLabel to leftFormPanel
+        // add adopterIdLabel to leftFormPanel
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        leftFormPanel.add(petIdLabel, gbc);
+        leftFormPanel.add(adopterIdLabel, gbc);
 
-        // add petIdField to leftFormPanel
+        // add adopeterIdField to leftFormPanel
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        leftFormPanel.add(petIdField, gbc);
+        leftFormPanel.add(adopterIdField, gbc);
 
         // add nameLabel to leftFormPanel
         gbc.gridx = 0;
@@ -212,66 +202,66 @@ public class ManagePetsPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         leftFormPanel.add(nameField, gbc);
 
-        // add typeLabel to leftFormPanel
+        // add ageLabel to leftFormPanel
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        leftFormPanel.add(typeLabel, gbc);
+        leftFormPanel.add(ageLabel, gbc);
 
-        // add typeField to leftFormPanel
+        // add ageField to leftFormPanel
         gbc.gridx = 1;
         gbc.gridy = 2;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        leftFormPanel.add(typeField, gbc);
+        leftFormPanel.add(ageField, gbc);
 
         // (setup right form panel)
-        // add speciesLabel to rigthFormPanel
+        // add contactLabel to rightFormPanel
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        rightFormPanel.add(speciesLabel, gbc);
+        rightFormPanel.add(contactLabel, gbc);
 
-        // add speciesField to rightFormPanel
+        // add contactField to rightFormPanel
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        rightFormPanel.add(speciesField, gbc);
+        rightFormPanel.add(contactField, gbc);
 
-        // add priceLabel to rightFormPanel
+        // add addressLabel to rightFormPanel
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        rightFormPanel.add(priceLabel, gbc);
+        rightFormPanel.add(addressLabel, gbc);
 
-        // add priceField to rightFormPanel
+        // add addressField to rightFormPanel
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        rightFormPanel.add(priceField, gbc);
+        rightFormPanel.add(addressField, gbc);
 
-        // add ageLabel to rightFormPanel
+        // add emailLabel to rightFormPanel
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        rightFormPanel.add(ageLabel, gbc);
+        rightFormPanel.add(emailLabel, gbc);
 
-        // add ageField to rightFormPanel
+        // add emialField to rightFormPanel
         gbc.gridx = 1;
         gbc.gridy = 2;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        rightFormPanel.add(ageField, gbc);
+        rightFormPanel.add(emailField, gbc);
 
         // add both leftFormPanel and rightFormPanel to formPanel
         gbc.gridx = 0;
@@ -289,13 +279,12 @@ public class ManagePetsPanel extends JPanel {
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(removeButton);
-        buttonPanel.add(processAdoptionButton);
 
-        // (setup pet list table)
-        // add petListLabel to top of tablePanel
-        tablePanel.add(petListLabel, BorderLayout.NORTH);
-        // add petListTable to center of  tablePanel
-        tablePanel.add(new JScrollPane(petListTable), BorderLayout.CENTER);
+        // (setup adopter list table)
+        // add adopterListLabel to top of tablePanel
+        tablePanel.add(adopterListLabel, BorderLayout.NORTH);
+        // add adopterListTable to center of tablePanel
+        tablePanel.add(new JScrollPane(adopterListTable), BorderLayout.CENTER);
 
         // assemble smaller panels to contentPanel
         contentPanel.add(formPanel, BorderLayout.NORTH);
@@ -311,57 +300,68 @@ public class ManagePetsPanel extends JPanel {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                AddPetDialog addPetDialog = new AddPetDialog(petManager);
-                addPetDialog.setVisible(true);
-                refreshTable(); // refresh table after adding new pet
+                AddAdopterDialog addAdopterDialog = new AddAdopterDialog(adopterManager);
+                addAdopterDialog.setVisible(true);
+                refreshTable(); // refresh table after adding new adopter
             }
         });
 
         editButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                EditPetDialog editPetDialog = new EditPetDialog();
-                editPetDialog.setVisible(true);
+                EditAdopterDialog editAdopterDialog = new EditAdopterDialog();
+                editAdopterDialog.setVisible(true);
+                refreshTable(); // refresh table after editing adopter
             }
         });
 
-        processAdoptionButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                ProcessAdoptionDialog processAdoptionDialog = new ProcessAdoptionDialog();
-                processAdoptionDialog.setVisible(true);
-            }
-        });
-
-        petListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting() && petListTable.getSelectedRow() != -1) {
-                    int selectedRow = petListTable.getSelectedRow();
-                    
-                    // get values from each column of selected row and strore it in string array
-                    int columnCount = petListTable.getColumnCount();
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
                     String[] rowData = new String[columnCount];
                     for (int i = 0; i < columnCount; i++) {
-                        rowData[i] = petListTable.getValueAt(selectedRow, i).toString();
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
                     }
-                    // populate text fields with table's selected row
+                    //populate text fields with table's selected row
+                    populateTextFields(rowData);
+                }
+            }
+        });
+
+        adopterListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting() && adopterListTable.getSelectedRow() != -1) {
+                    int selectedRow = adopterListTable.getSelectedRow();
+
+                    // get values from each column of selected row and store in string array
+                    int columnCount = adopterListTable.getColumnCount();
+                    String[] rowData = new String[columnCount];
+                    for (int i = 0; i < columnCount; i++) {
+                        rowData[i] = adopterListTable.getValueAt(selectedRow, i).toString();
+                    }
+                    //populate text fields with table's selected row
                     populateTextFields(rowData);
                 }
             }
         });
     }
-
-    //
+    
+    // 
     // gui helper methods
     //
     private void populateTextFields(String[] rowData) {
-        petIdField.setText(rowData[0]);
+        adopterIdField.setText(rowData[0]);
         nameField.setText(rowData[1]);
         ageField.setText(rowData[2]);
-        speciesField.setText(rowData[3]);
-        priceField.setText(rowData[4]);
-        typeField.setText(rowData[5]);
+        contactField.setText(rowData[3]);
+        addressField.setText(rowData[4]);
+        emailField.setText(rowData[5]);
     }
 
     private void refreshTable() {
@@ -369,40 +369,40 @@ public class ManagePetsPanel extends JPanel {
         model.setRowCount(0); // clear table
 
         // load updated arraylist
-        ArrayList<Pet> pets = petManager.getPetData();
+        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
 
-        for (Pet pet : pets) {
+        for (Adopter adopter : adopters) {
             Object[] row = new Object[6];
-            row[0] = pet.getPetId();
-            row[1] = pet.getName();
-            row[2] = pet.getAge();
-            row[3] = pet.getSpecies();
-            row[4] = pet.getPrice();
-            row[5] = pet.getType();
+            row[0] = adopter.getAdopterId();
+            row[1] = adopter.getName();
+            row[2] = adopter.getAge();
+            row[3] = adopter.getContact();
+            row[4] = adopter.getAddress();
+            row[5] = adopter.getEmail();
 
             model.addRow(row);
         }
     }
 
     private JPanel headerPanel;
-    private JLabel managePetLabel;
-    private JLabel petIdLabel;
-    private JTextField petIdField;
+    private JLabel manageAdopterLabel;
+    private JLabel adopterIdLabel;
+    private JTextField adopterIdField;
     private JLabel nameLabel;
     private JTextField nameField;
-    private JLabel typeLabel;
-    private JTextField typeField;
-    private JLabel speciesLabel;
-    private JTextField speciesField;
-    private JLabel priceLabel;
-    private JTextField priceField;
+    private JLabel contactLabel;
+    private JTextField contactField;
+    private JLabel addressLabel;
+    private JTextField addressField;
+    private JLabel emailLabel;
+    private JTextField emailField;
     private JLabel ageLabel;
     private JTextField ageField;
     private JButton addButton;
     private JButton editButton;
     private JButton removeButton;
-    private JLabel petListLabel;
-    private JTable petListTable;
+    private JLabel adopterListLabel;
+    private JTable adopterListTable;
     private JPanel contentPanel;
     private JPanel formPanel;
     private JPanel buttonPanel;
@@ -410,6 +410,5 @@ public class ManagePetsPanel extends JPanel {
     private JPanel leftFormPanel;
     private JPanel rightFormPanel;
     private DefaultTableModel tableModel;
-    private JButton processAdoptionButton;
 
 }

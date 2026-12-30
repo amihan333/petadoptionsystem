@@ -1,7 +1,8 @@
 package main;
 
 import javax.swing.SwingUtilities;
-import gui.LoginFrame;
+
+import gui.frame.LoginFrame;
 
 // Program's entry
 public class PetAdoptionSystemApp {

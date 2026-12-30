@@ -1,4 +1,4 @@
-package gui;
+package gui.dialog;
 
 import javax.swing.*;
 import java.awt.*;
@@ -259,19 +259,7 @@ public class AddAdopterDialog extends JDialog {
                 String contact = contactField.getText().trim();
                 String address = addressField.getText().trim();
                 String email = emailField.getText().trim();
-
-                if (!adopterManager.validateAdopterName(name)) {
-                    displayInvalidAdopterNameMessage();
-                    return;
-                }
-
-                if (!adopterManager.validateAdopterAge(ageText)) {
-                    JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
-                    return;
-                }
-
-                if (!email.contains("@") || !email.contains(".")) {
-                    JOptionPane.showMessageDialog(null, "Enter a valid email address");
+                if (!validateFields(name, ageText, contact, address, email)) {
                     return;
                 }
 
@@ -285,16 +273,6 @@ public class AddAdopterDialog extends JDialog {
     //
     // helper gui methods
     //
-    private void displayInvalidAdopterNameMessage() {
-        JOptionPane.showMessageDialog(null,
-            "Adopter name should have:\n" +
-            " - no numbers\n" +
-            " - no special characters\n" +
-            " - start and end with letters\n" +
-            " - between 2 and 20 characters"
-        );
-    }
-
     private boolean hasEmptyFields() {
         boolean emptyNameField = nameField.getText().isBlank();
         boolean emptyAgeField = ageField.getText().isBlank();
@@ -307,6 +285,39 @@ public class AddAdopterDialog extends JDialog {
                emptyContactField ||
                emptyAddressField ||
                emptyEmailField;
+    }
+
+    private boolean validateFields(String name, String ageText, String contact, String address, String email) {
+        if (!adopterManager.validateAdopterName(name)) {
+            displayInvalidAdopterNameMessage();
+            return false;
+        }
+
+        if (!adopterManager.validateAdopterAge(ageText)) {
+            JOptionPane.showMessageDialog(null, "Age must be a at least 18");
+            return false;
+        }
+
+        if (!adopterManager.validateContact(contact)) {
+            JOptionPane.showMessageDialog(null, "Contact number format should be 09XXXXXXXXX");
+            return false;
+        }
+
+        if (!adopterManager.validateEmail(email)) {
+            JOptionPane.showMessageDialog(null, "Enter a valid email address");
+            return false;
+        }
+        return true;
+    }
+
+    private void displayInvalidAdopterNameMessage() {
+        JOptionPane.showMessageDialog(null,
+            "Adopter name should have:\n" +
+            " - no numbers\n" +
+            " - no special characters\n" +
+            " - start and end with letters\n" +
+            " - between 2 and 20 characters"
+        );
     }
 
     private JPanel headerPanel;

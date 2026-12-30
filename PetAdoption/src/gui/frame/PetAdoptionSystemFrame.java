@@ -1,22 +1,27 @@
-package gui;
+package gui.frame;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
+import gui.panel.*;
+import model.*;
+
 public class PetAdoptionSystemFrame extends JFrame {
-    private String currentUser;
+    private User currentUser;
      
     // panels for cardlayout
     private DashboardPanel dashboardPanel = new DashboardPanel();
     private ManageAdoptersPanel manageAdoptersPanel = new ManageAdoptersPanel();
     private ManagePetsPanel managePetsPanel = new ManagePetsPanel();
     private AdoptionRecordPanel adoptionRecordPanel = new AdoptionRecordPanel();
+    private ManageStaffPanel manageStaffPanel = new ManageStaffPanel();
 
 
-    public PetAdoptionSystemFrame(String currentUser) {
+
+    public PetAdoptionSystemFrame(User currentUser) {
         this.currentUser = currentUser; // store ang pangalan sa nag login
-        dashboardPanel.setWelcomeLabel("Welcome: " + currentUser); // i display ang pangalan na dashboard
+        dashboardPanel.setWelcomeLabel("Welcome: " + currentUser.getUsername()); // i display ang pangalan sa dashboard
         setTitle("Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
         setSize(1200, 700);
@@ -25,28 +30,27 @@ public class PetAdoptionSystemFrame extends JFrame {
         createComponents(); // initialize ang components
         setupLayout(); // ipang plastar ang mga componets
         addEventListeners();
+
+        // only show manageStaff to ADMIN roles
+        manageStaffButton.setVisible(isAdmin());
     }
 
     private void createComponents() {
-        //
         // create side panel
-        //
         sidePanel = new JPanel();
         sidePanel.setLayout(new BorderLayout());
         Color mainColor = new Color(15, 82, 186);
         sidePanel.setBackground(mainColor);
         sidePanel.setPreferredSize(new Dimension(300, 0));
 
-        //
         // create side panel components
-        //
 
         // create pet adoption program label
-        petAdoptionLabel = new JLabel("Pet Adoption Program");
-        petAdoptionLabel.setForeground(Color.WHITE);
-        petAdoptionLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        petAdoptionLabel.setFont(new Font("Arial", Font.BOLD, 21));
-        petAdoptionLabel.setPreferredSize(new Dimension(0, 120  ));
+        petAdoptionProgramLabel = new JLabel("Pet Adoption Program");
+        petAdoptionProgramLabel.setForeground(Color.WHITE);
+        petAdoptionProgramLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        petAdoptionProgramLabel.setFont(new Font("Arial", Font.BOLD, 21));
+        petAdoptionProgramLabel.setPreferredSize(new Dimension(0, 120  ));
 
         // create side button content panel
         sideButtonContentPanel = new JPanel();
@@ -90,11 +94,13 @@ public class PetAdoptionSystemFrame extends JFrame {
         logoutButton.setFont(sideButtonFont);
         logoutButton.setFocusPainted(false);
 
-        //
-        // main content panel (uses cardlayout)
-        //
+        // create manage staff side button
+        manageStaffButton = new JButton("Manage Staff");
+        manageStaffButton.setHorizontalAlignment(SwingConstants.LEFT);
+        manageStaffButton.setFont(sideButtonFont);
+        manageStaffButton.setFocusPainted(false);
 
-        // create content panel
+        // create main content panel (uses cardlayout)
         contentPanel = new JPanel();
         cardLayout = new CardLayout();
         contentPanel.setLayout(cardLayout);
@@ -104,7 +110,7 @@ public class PetAdoptionSystemFrame extends JFrame {
         //
         // setup side panel with gridbaglayout
         //
-        sidePanel.add(petAdoptionLabel, BorderLayout.NORTH);
+        sidePanel.add(petAdoptionProgramLabel, BorderLayout.NORTH);
         sidePanel.add(sideButtonContentPanel, BorderLayout.CENTER);
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -141,8 +147,15 @@ public class PetAdoptionSystemFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         sideButtonsContainerPanel.add(adoptionsButton, gbc);
 
+        // add manageStaff button
         gbc.gridx = 0;
         gbc.gridy = 4;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        sideButtonsContainerPanel.add(manageStaffButton, gbc);
+
+        // add logoutButton
+        gbc.gridx = 0; 
+        gbc.gridy = 5;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         sideButtonsContainerPanel.add(logoutButton, gbc);
 
@@ -164,6 +177,8 @@ public class PetAdoptionSystemFrame extends JFrame {
         contentPanel.add(managePetsPanel, "managePets");
         // add adoptionRecordPanel to contentPanel's cardLayout
         contentPanel.add(adoptionRecordPanel, "adoptionRecord");
+        // add manageStaffPanel to contentPanel's cardLayout
+        contentPanel.add(manageStaffPanel, "manageStaff");
 
         // dashboardButton is selected automatically when PetAdoptionSysmtemFrame is opened
         selectSideButton(dashboardButton);
@@ -186,6 +201,7 @@ public class PetAdoptionSystemFrame extends JFrame {
         petsButton.addActionListener(highlightButtonActionListener);
         adoptionsButton.addActionListener(highlightButtonActionListener);
         logoutButton.addActionListener(highlightButtonActionListener);
+        manageStaffButton.addActionListener(highlightButtonActionListener);
 
         // create action listener for side buttons to show thier respective panels in the cardlayout
         ActionListener showPanelsActionListener = new ActionListener() {
@@ -199,16 +215,19 @@ public class PetAdoptionSystemFrame extends JFrame {
                     cardLayout.show(contentPanel, "managePets");
                 } else if (e.getSource() == adoptionsButton) {
                     cardLayout.show(contentPanel, "adoptionRecord");
+                } else if (e.getSource() == manageStaffButton) {
+                    cardLayout.show(contentPanel, "manageStaff");
                 }
             }   
         };
 
-        // add showPanelsActionListener to side each button
+        // add showPanelsActionListener to each side button
         dashboardButton.addActionListener(showPanelsActionListener);
         adoptersButton.addActionListener(showPanelsActionListener);
         petsButton.addActionListener(showPanelsActionListener);
         adoptionsButton.addActionListener(showPanelsActionListener);
         logoutButton.addActionListener(showPanelsActionListener);
+        manageStaffButton.addActionListener(showPanelsActionListener);
 
         // add action listener to logout button
         logoutButton.addActionListener(new ActionListener() {
@@ -235,17 +254,18 @@ public class PetAdoptionSystemFrame extends JFrame {
 
     }
 
-    // 
-    // business logic methods
-    //
     private void logout() {
         dispose();
         LoginFrame login = new LoginFrame();
         login.setVisible(true);
     }
 
-    public void setCurrentUser(String username) {
-        currentUser = username;
+    public void setCurrentUser(User user) {
+        currentUser = user;
+    }
+
+    private boolean isAdmin() {
+        return currentUser != null && currentUser.getRole() == Role.ADMIN;
     }
 
     // global gui components:
@@ -258,7 +278,8 @@ public class PetAdoptionSystemFrame extends JFrame {
     private JButton adoptionsButton;
     private JButton logoutButton;
     private CardLayout cardLayout;
-    private JLabel petAdoptionLabel;
+    private JLabel petAdoptionProgramLabel;
     private JPanel contentPanel;
+    private JButton manageStaffButton;
     private JButton selectedSideButton = null;
 }

@@ -1,6 +1,9 @@
-package gui;
+package gui.frame;
 
 import javax.swing.*;
+
+import gui.dialog.RegisterDialog;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
@@ -211,12 +214,13 @@ public class LoginFrame extends JFrame {
                     return;
                 }
 
-                // get user credentials from fields
+                // get user that mathches field credentials
                 String username = usernameField.getText().trim();
                 String password = new String(passwordField.getPassword());
-                if (userManager.loginUser(username, password.trim())) {
+                User user = userManager.loginUser(username, password.trim());
+                if (user != null) {
                     // success, show PetAdoptionSystemFrame and return
-                    PetAdoptionSystemFrame petAdoptionSystemFrame = new PetAdoptionSystemFrame(username);
+                    PetAdoptionSystemFrame petAdoptionSystemFrame = new PetAdoptionSystemFrame(user);
                     petAdoptionSystemFrame.setVisible(true); 
                     dispose();
                 } else {

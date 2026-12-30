@@ -4,13 +4,16 @@ import java.io.*;
 import javax.swing.*;
 import java.util.*;
 
-import gui.PetAdoptionSystemFrame;
-import model.User;
+import model.*;
+
 
 public class UserManager {
 
     // diri i load ang mga users gikan sa txt
-    private static final ArrayList<User> users = new ArrayList<>();
+    private final ArrayList<User> users = new ArrayList<>();
+    
+    // i load ang mga pending registration requests
+    private final ArrayList<StaffRequest> staffRequests = new ArrayList<>();
 
     public UserManager() {
         loadUsersFromFile();
@@ -26,7 +29,7 @@ public class UserManager {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] userData = line.split("\\|", -1);
-                User user = new User(userData[0], userData[1], userData[2]);
+                User user = new User(userData[0], userData[1], userData[2], Role.valueOf(userData[3]));
                 users.add(user);
             }
         } catch (IOException e) {
@@ -39,7 +42,7 @@ public class UserManager {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
             
             for (User user: users) {
-                String line = user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact();
+                String line = user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact() + "|" + user.getRole() ;
                 writer.write(line);
                 writer.newLine();
             }
@@ -71,15 +74,16 @@ public class UserManager {
         return result;
     }
 
-    public boolean loginUser(String username, String password) {
+    public User loginUser(String username, String password) {
         for (User user: users) {
             // compare entered credentials to each user 
             if (username.equals(user.getUsername()) && 
                 password.equals(decryptPassword(user.getEncryptedPassword()))) {
-                return true;     
+                // return found user
+                return user;     
             }
         }
-        return false;
+        return null;
     }
 
     // register methods
@@ -144,9 +148,13 @@ public class UserManager {
     public boolean registerUser(String username, String password, String contact) {
         // encrypt password
         String encryptedPassword = encryptPassword(password);
-        User user = new User(username, encryptedPassword, contact);
+        User user = new User(username, encryptedPassword, contact, null);
         users.add(user);
 
         return saveUsersToFile(); 
+    }
+
+    public ArrayList<User> getUsers() {
+        return users;
     }
 }

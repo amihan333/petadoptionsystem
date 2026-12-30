@@ -1,4 +1,4 @@
-package gui;
+package gui.dialog;
 
 import javax.swing.*;
 import java.awt.*;

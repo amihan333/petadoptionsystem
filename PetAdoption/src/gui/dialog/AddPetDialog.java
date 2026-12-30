@@ -1,11 +1,11 @@
-package gui;
+package gui.dialog;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 
-import model.Pet;
+import model.*;
 import manager.PetManager;
 
 /*
@@ -68,18 +68,13 @@ public class AddPetDialog extends JDialog {
         choosePetTypeLabel = new JLabel("Choose pet type:");
         choosePetTypeLabel.setFont(formFont);
 
-        // create pet type combo box
-        String[] samplePetTypes = {
-            "Cat", 
-            "Dog", 
-            "Rabbit",
-            "Hamster",
-            "Guinea Pig",
-            "Bird",
-            "Fish",
-            "Turtle"    
-        };
-        petTypeComboBox = new JComboBox<>(samplePetTypes);
+        // create pet type combo box (gets values from PetType enum)
+        PetType[] types = PetType.values();
+        String[] typeText = new String[types.length];
+        for (int i = 0; i < types.length; i++) {
+            typeText[i] = types[i].getLabel();
+        }
+        petTypeComboBox = new JComboBox<>(typeText);
         petTypeComboBox.setFont(formFont);
 
         // create enter species label
@@ -288,30 +283,17 @@ public class AddPetDialog extends JDialog {
                     return;
                 }
 
-                // validate string inputs
-                String petName = petNameField.getText();
-                String petAgeString = ageField.getText();
-                String priceString = priceField.getText();
-
-                if (!petManager.validatePetName(petName)) {
-                    displayInvalidPetNameMessage();
+                 // validate fields
+                String petName = petNameField.getText().trim();
+                String ageText = ageField.getText().trim();
+                String priceText = priceField.getText().trim();
+                if (!validateFields(petName, ageText, priceText)) {
                     return;
                 }
-
-                if (!petManager.validatePetAge(petAgeString)) {
-                    JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
-                    return;
-                }
-
-                if (!petManager.validatePetPrice(priceString)) {
-                    JOptionPane.showMessageDialog(null, "Price must not be negative or exceed 100000");
-                    return;
-                }
-
                 
                 String ageUnit = "";
                 // singular o plural na month or year
-                if (Integer.parseInt(petAgeString) > 1) {
+                if (Integer.parseInt(ageText) > 1) {
                     ageUnit = ageUnitComboBox.getSelectedItem().toString() + "s";
                 } else {
                     ageUnit = ageUnitComboBox.getSelectedItem().toString();
@@ -319,9 +301,9 @@ public class AddPetDialog extends JDialog {
 
                 String species = speciesField.getText();
                 String petType = petTypeComboBox.getSelectedItem().toString();
-                String finalAge = petAgeString + " "  + ageUnit;
+                String age = ageText + " "  + ageUnit;
 
-                petManager.addPet(petName, finalAge, species, priceString, petType);
+                petManager.addPet(petName, age, species, priceText, petType);
                 JOptionPane.showMessageDialog(null, "Successfully added pet");
                 dispose();
             }
@@ -331,15 +313,6 @@ public class AddPetDialog extends JDialog {
     //
     // helper gui methods
     //
-    private void displayInvalidPetNameMessage() {
-        JOptionPane.showMessageDialog(null, 
-            "Pet name should have:\n" +
-            " - no numbers\n" +
-            " - no special characters\n" +
-            " - start and end with letters\n" +
-            " - between 2 and 20 characters"
-        );
-    }
 
     private boolean hasEmptyFields() {
         boolean emptyPetNameField = petNameField.getText().isBlank();
@@ -356,6 +329,34 @@ public class AddPetDialog extends JDialog {
         noPetTypeSelected ||
         noAgeUnitSelected;
 
+    }
+
+    private boolean validateFields(String petName, String ageString, String priceString) {
+        if (!petManager.validatePetName(petName)) {
+            displayInvalidPetNameMessage();
+            return false;
+        }
+
+        if (!petManager.validatePetAge(ageString)) {
+            JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
+            return false;
+        }
+
+        if (!petManager.validatePetPrice(priceString)) {
+            JOptionPane.showMessageDialog(null, "Price must not be negative or exceed 100000");
+            return false;
+        }
+        return true;
+    }
+
+    private void displayInvalidPetNameMessage() {
+        JOptionPane.showMessageDialog(null, 
+            "Pet name should have:\n" +
+            " - no numbers\n" +
+            " - no special characters\n" +
+            " - start and end with letters\n" +
+            " - between 2 and 20 characters"
+        );
     }
 
     private JPanel headerPanel;

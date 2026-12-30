@@ -10,6 +10,8 @@ public class AdopterManager {
 
     // regex patterns for validation
     private final String ADOPTER_NAME_PATTERN = "^\\p{L}+\\.?(?:[ '-]\\p{L}+\\.?)*$";
+    private final String CONTACT_PATTERN = "^09[0-9]{9}$";
+    private final String EMAIL_PATTERN = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$";
 
     public AdopterManager() {
         loadAdoptersFromFile();
@@ -71,10 +73,18 @@ public class AdopterManager {
     public boolean validateAdopterAge(String ageText) {
         try {
             int age = Integer.parseInt(ageText.trim());
-            return age > 0 && age <= 120;
+            return age >= 18 && age <= 120;
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    public boolean validateContact(String contact) {
+        return contact.matches(CONTACT_PATTERN);
+    }
+
+    public boolean validateEmail(String email) {
+        return email.matches(EMAIL_PATTERN);
     }
 
     private String generateNewAdopterId() {
